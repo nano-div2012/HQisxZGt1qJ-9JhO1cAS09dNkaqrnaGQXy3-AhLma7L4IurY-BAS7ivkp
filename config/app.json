@@ -1,6 +1,16 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
+  "appName": "Rehan Xz",
+  "packageName": "com.web2apk.rehanxz9lh4",
   "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "permissions": [
+    "notification",
+    "camera",
+    "video",
+    "audio",
+    "location",
+    "file_manager",
+    "vibrate",
+    "wifi_state",
+    "wake_lock"
+  ]
 }

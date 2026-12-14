@@ -1,11 +1,545 @@
 <!DOCTYPE html>
-<html>
+<html lang="id" class="dark">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RehanOS — Modular Super-App Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== LOGIN & SECURITY GATEWAY ==================== -->
+  <div id="auth-gateway" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090b10] overflow-y-auto">
+    <div class="card-modern w-full max-w-md p-7 shadow-2xl my-auto">
+      
+      <!-- Security Status Header -->
+      <div class="flex items-center justify-between text-xs bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2 mb-6">
+        <span class="flex items-center gap-2 text-slate-300 font-medium">
+          <i class="fa-solid fa-shield-halved text-emerald-400"></i> Login Security Plugin
+        </span>
+        <span class="text-[11px] font-mono text-emerald-400">ANTI-BOT AKTIF</span>
+      </div>
+
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold tracking-tight text-white">Rehan<span class="text-sky-400">OS</span></h1>
+        <p class="text-xs text-slate-400 mt-1">Masuk untuk menyimpan data & mengakses seluruh modul perangkat</p>
+      </div>
+
+      <!-- Google Official Account Sign-In -->
+      <button type="button" onclick="loginWithOfficialGoogle()" class="btn-modern w-full bg-white hover:bg-slate-100 text-slate-900 py-2.5 mb-5 shadow-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Hubungkan Akun Google Resmi</span>
+      </button>
+
+      <div class="relative flex py-2 items-center mb-4">
+        <div class="flex-grow border-t border-slate-800"></div>
+        <span class="flex-shrink mx-3 text-[11px] text-slate-500 uppercase">atau Login Keamanan Ketat</span>
+        <div class="flex-grow border-t border-slate-800"></div>
+      </div>
+
+      <!-- Strict Security Form -->
+      <form onsubmit="submitStrictLogin(event)" class="space-y-3.5">
+        <!-- Hidden Honeypot Field -->
+        <input type="text" id="sec-honeypot" tabindex="-1" autocomplete="off" class="hidden">
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Username / Email</label>
+          <input type="text" id="login-user" required placeholder="Masukkan username..." class="w-full bg-slate-900 border border-slate-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+        </div>
+
+        <div>
+          <div class="flex justify-between mb-1">
+            <label class="text-xs font-medium text-slate-300">Password</label>
+            <span id="sec-pw-meter" class="text-[11px] text-slate-500">Min. 6 karakter</span>
+          </div>
+          <div class="relative">
+            <input type="password" id="login-pw" oninput="evaluatePassword(this.value)" required placeholder="••••••••" class="w-full bg-slate-900 border border-slate-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none pr-10">
+            <button type="button" onclick="toggleLoginPw()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs">
+              <i id="login-pw-icon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Anti-Robot Verification -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
+            <input type="checkbox" id="sec-human-check" required class="w-4 h-4 accent-sky-400 rounded">
+            <span>Verifikasi Manusia: Saya bukan robot</span>
+          </label>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+            <span class="text-xs text-slate-400">Hitung:</span>
+            <span id="sec-captcha-q" class="font-mono text-xs font-semibold bg-slate-800 text-sky-300 px-2.5 py-1 rounded">8 + 4 = ?</span>
+            <input type="number" id="sec-captcha-a" required placeholder="Hasil" class="w-20 bg-slate-950 border border-slate-800 focus:border-sky-400 rounded-lg px-2 py-1 text-xs text-center text-white outline-none">
+            <button type="button" onclick="refreshSecurityCaptcha()" class="text-slate-400 hover:text-white text-xs ml-auto" title="Acak Ulang">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-alert" class="hidden text-xs text-rose-400 bg-rose-950/40 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+
+        <button type="submit" class="btn-modern btn-primary w-full py-2.5">
+          <i class="fa-solid fa-lock"></i> Masuk & Simpan Data
+        </button>
+      </form>
+
+      <!-- Login Nanti -->
+      <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
+        <span class="text-slate-500">Auto-Save Lokal Aktif</span>
+        <button type="button" onclick="loginLaterGuest()" class="text-sky-400 hover:text-sky-300 font-semibold">
+          Login Nanti &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE (LAUNCHER HUB + VIEWS) ==================== -->
+  <div id="dashboard-container" class="hidden flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 py-6">
+    
+    <!-- Top Navigation Bar -->
+    <header class="card-modern px-5 py-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button id="btn-back-hub" onclick="openAppView('hub')" class="hidden btn-modern btn-secondary py-2 px-3 text-xs">
+          <i class="fa-solid fa-arrow-left"></i> Menu Utama
+        </button>
+        <div>
+          <h1 id="current-view-title" class="text-lg font-bold text-white">Beranda Utama</h1>
+          <p id="current-view-sub" class="text-xs text-slate-400">Pilih modul fitur untuk menjalankan perintah</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-xs">
+          <span class="text-slate-400">Performa:</span>
+          <strong id="header-fps-val" class="text-sky-400 font-mono">120 FPS</strong>
+        </div>
+        <div class="flex items-center gap-2.5 bg-slate-900 border border-slate-800 pl-2 pr-3 py-1.5 rounded-xl">
+          <img id="top-user-avatar" src="" alt="User" class="w-7 h-7 rounded-lg">
+          <div class="text-left">
+            <div id="top-user-name" class="text-xs font-semibold text-white leading-tight">User</div>
+            <div id="global-save-status" class="text-[10px] text-emerald-400">Data Tersimpan</div>
+          </div>
+        </div>
+        <button onclick="lockAndLogout()" class="btn-modern btn-danger py-2 px-3 text-xs" title="Keluar / Kunci">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 0: LAUNCHER HUB (TIDAK TUMPUK / PER TOMBOL) ==================== -->
+    <main id="view-hub" class="app-view space-y-6">
+      
+      <!-- Device Permission Control Strip -->
+      <div class="card-modern p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center">
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+          <div>
+            <h2 class="text-xs font-bold text-white">Manajer Perizinan Perangkat</h2>
+            <p class="text-[11px] text-slate-400">Hubungkan izin perangkat agar setiap tombol bekerja optimal</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="requestDevicePermission('camera')" class="btn-modern btn-secondary py-1.5 px-3 text-xs">
+            <i class="fa-solid fa-camera text-purple-400"></i> Izin Kamera: <span id="perm-badge-camera">Perlu Izin</span>
+          </button>
+          <button onclick="requestDevicePermission('clipboard')" class="btn-modern btn-secondary py-1.5 px-3 text-xs">
+            <i class="fa-solid fa-clipboard text-sky-400"></i> Clipboard: <span id="perm-badge-clipboard">Siap</span>
+          </button>
+          <button onclick="requestDevicePermission('storage')" class="btn-modern btn-secondary py-1.5 px-3 text-xs">
+            <i class="fa-solid fa-hard-drive text-emerald-400"></i> Simpan Lokal: <span class="text-emerald-400 font-semibold">Aktif</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7 Clean Feature Launcher Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        
+        <button onclick="openAppView('menu1')" class="app-tile">
+          <div class="tile-icon bg-sky-500/10 text-sky-400">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">1. Rehan Booster</h3>
+            <p class="text-xs text-slate-400 mt-1">Pelancar game FPS tinggi, pembersih RAM & Add Game dari perangkat.</p>
+          </div>
+        </button>
+
+        <button onclick="openAppView('menu2')" class="app-tile">
+          <div class="tile-icon bg-purple-500/10 text-purple-400">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">2. RehanCinematic</h3>
+            <p class="text-xs text-slate-400 mt-1">Kamera perangkat HD jernih, mode HDR+ & kontrol warna sinematik.</p>
+          </div>
+        </button>
+
+        <button onclick="openAppView('menu3')" class="app-tile">
+          <div class="tile-icon bg-emerald-500/10 text-emerald-400">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">3. Rehan App AI</h3>
+            <p class="text-xs text-slate-400 mt-1">Asisten pintar khusus membantu penggunaan semua menu di aplikasi.</p>
+          </div>
+        </button>
+
+        <button onclick="openAppView('menu4')" class="app-tile">
+          <div class="tile-icon bg-pink-500/10 text-pink-400">
+            <i class="fa-brands fa-tiktok"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">4. TikTok Downloader</h3>
+            <p class="text-xs text-slate-400 mt-1">Unduh video TikTok Full HD tanpa watermark & ekstraksi audio MP3.</p>
+          </div>
+        </button>
+
+        <button onclick="openAppView('menu5')" class="app-tile">
+          <div class="tile-icon bg-rose-500/10 text-rose-400">
+            <i class="fa-brands fa-youtube"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">5. YouTube Downloader</h3>
+            <p class="text-xs text-slate-400 mt-1">Simpan video YouTube berbagai resolusi & konversi audio cepat.</p>
+          </div>
+        </button>
+
+        <button onclick="openAppView('menu6')" class="app-tile">
+          <div class="tile-icon bg-amber-500/10 text-amber-400">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">6. Coding Studio</h3>
+            <p class="text-xs text-slate-400 mt-1">Editor kode interaktif dengan tombol Run langsung & Export file.</p>
+          </div>
+        </button>
+
+        <button onclick="openAppView('menu7')" class="app-tile sm:col-span-2 lg:col-span-3">
+          <div class="flex items-center gap-4">
+            <div class="tile-icon bg-indigo-500/10 text-indigo-400 mb-0">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">7. Master Coding AI</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Generator kode otomatis bebas bug yang terhubung langsung ke Coding Studio.</p>
+            </div>
+          </div>
+        </button>
+
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 1: REHAN BOOSTER ==================== -->
+    <section id="view-menu1" class="app-view hidden space-y-6">
+      <!-- Telemetry Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="card-modern p-4">
+          <span class="text-xs text-slate-400">Beban CPU</span>
+          <div id="metric-cpu" class="text-xl font-bold text-white mt-1">28%</div>
+        </div>
+        <div class="card-modern p-4">
+          <span class="text-xs text-slate-400">Memori RAM</span>
+          <div id="metric-ram" class="text-xl font-bold text-white mt-1">1.8 GB Free</div>
+        </div>
+        <div class="card-modern p-4">
+          <span class="text-xs text-slate-400">Suhu Perangkat</span>
+          <div id="metric-temp" class="text-xl font-bold text-emerald-400 mt-1">35.5°C</div>
+        </div>
+        <div class="card-modern p-4">
+          <span class="text-xs text-slate-400">Latensi Ping</span>
+          <div id="metric-ping" class="text-xl font-bold text-sky-400 mt-1">14 ms</div>
+        </div>
+      </div>
+
+      <!-- Booster Action & Toggles -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="card-modern p-6 flex flex-col items-center justify-center text-center">
+          <button onclick="triggerTurboOptimization()" class="btn-modern btn-primary px-6 py-3.5 text-sm rounded-2xl shadow-lg">
+            <i class="fa-solid fa-bolt"></i> Optimalkan Performa Sekarang
+          </button>
+          <p id="booster-live-msg" class="text-xs text-slate-400 mt-3">Siap membersihkan RAM & mengunci FPS</p>
+
+          <div class="flex gap-2 mt-5 w-full">
+            <button onclick="changeBoosterProfile(60)" class="btn-modern btn-secondary flex-1 py-2 text-xs">60 FPS</button>
+            <button onclick="changeBoosterProfile(120)" class="btn-modern btn-secondary flex-1 py-2 text-xs">120 FPS</button>
+            <button onclick="changeBoosterProfile(144)" class="btn-modern btn-secondary flex-1 py-2 text-xs">144 FPS</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 card-modern p-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer text-xs">
+            <span>Unlock Frame Rate Maksimal</span>
+            <input type="checkbox" id="chk-fps" onchange="syncBoosterToggles()" class="w-4 h-4 accent-sky-400">
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer text-xs">
+            <span>Auto Clear Background RAM</span>
+            <input type="checkbox" id="chk-ram" onchange="syncBoosterToggles()" class="w-4 h-4 accent-sky-400">
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer text-xs">
+            <span>Respons Sentuhan Layar Cepat</span>
+            <input type="checkbox" id="chk-touch" onchange="syncBoosterToggles()" class="w-4 h-4 accent-sky-400">
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer text-xs">
+            <span>Mode Fokus (Blokir Gangguan)</span>
+            <input type="checkbox" id="chk-dnd" onchange="syncBoosterToggles()" class="w-4 h-4 accent-sky-400">
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer text-xs sm:col-span-2">
+            <span>Tampilkan Crosshair Presisi di Layar</span>
+            <input type="checkbox" id="chk-crosshair" onchange="syncBoosterToggles()" class="w-4 h-4 accent-sky-400">
+          </label>
+        </div>
+      </div>
+
+      <!-- Add Game Connected to Device App Packages -->
+      <div class="card-modern p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Add Game & Hubungkan ke Aplikasi Perangkat</h3>
+            <p class="text-xs text-slate-400">Pilih dari paket aplikasi perangkat, masukkan nama paket, atau pindai file APK/EXE lokal</p>
+          </div>
+          <label class="btn-modern btn-secondary text-xs cursor-pointer">
+            <i class="fa-solid fa-folder-open text-sky-400"></i> Pindai File APK / Aplikasi Lokal
+            <input type="file" accept=".apk,.xapk,.exe,.app" onchange="scanDeviceApkFile(this)" class="hidden">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+          <select id="device-app-picker" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 outline-none">
+            <option value="">-- Pilih Game Terdeteksi di Perangkat --</option>
+          </select>
+          <input type="text" id="custom-game-input" placeholder="Atau ketik nama game..." class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+          <input type="text" id="custom-pkg-input" placeholder="Package ID (opsional, cth: com.game.id)" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+          <button onclick="addSelectedDeviceGame()" class="btn-modern btn-primary text-xs">
+            <i class="fa-solid fa-plus"></i> Tambahkan Game
+          </button>
+        </div>
+
+        <div id="booster-games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: REHANCINEMATIC CAMERA ==================== -->
+    <section id="view-menu2" class="app-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 card-modern p-4 space-y-4">
+          <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800">
+            <video id="cinematic-video" autoplay playsinline class="w-full h-full object-cover"></video>
+            <canvas id="cinematic-canvas" class="hidden"></canvas>
+            <div id="cinematic-grid-lines" class="absolute inset-0 cam-grid pointer-events-none hidden"></div>
+
+            <!-- Offline / Permission Request Overlay -->
+            <div id="cinematic-offline-state" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center">
+              <i class="fa-solid fa-camera text-3xl text-purple-400 mb-3"></i>
+              <h3 class="text-sm font-bold text-white">Hubungkan ke Kamera Perangkat</h3>
+              <p class="text-xs text-slate-400 max-w-sm mt-1 mb-4">Memerlukan izin kamera perangkat untuk menangkap foto HD jernih dengan pemrosesan warna HDR+.</p>
+              <button onclick="startCameraHardware()" class="btn-modern btn-primary text-xs">
+                <i class="fa-solid fa-video"></i> Izinkan & Buka Kamera
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="toggleCameraGrid()" class="btn-modern btn-secondary text-xs py-1.5 px-3">Grid</button>
+              <button id="btn-cam-hdr" onclick="toggleCameraHdr()" class="btn-modern bg-amber-500/20 text-amber-300 border-amber-500/40 text-xs py-1.5 px-3">HDR+ ON</button>
+              <button onclick="switchCameraLens()" class="btn-modern btn-secondary text-xs py-1.5 px-3"><i class="fa-solid fa-camera-rotate"></i> Ganti Lensa</button>
+            </div>
+            <button onclick="snapCinematicPhoto()" class="btn-modern btn-primary px-6 py-2.5 text-xs">
+              <i class="fa-solid fa-camera"></i> Ambil Foto HD
+            </button>
+            <button onclick="stopCameraHardware()" class="btn-modern btn-danger text-xs py-1.5 px-3">Matikan</button>
+          </div>
+        </div>
+
+        <!-- Pro Camera Controls -->
+        <div class="card-modern p-5 space-y-4">
+          <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-3">Pengaturan RehanCinematic</h3>
+          
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="selectCinematicLut('clean')" class="btn-modern btn-secondary text-xs py-2">HD Natural</button>
+            <button onclick="selectCinematicLut('cinema')" class="btn-modern btn-secondary text-xs py-2">Cinematic</button>
+            <button onclick="selectCinematicLut('hdrvivid')" class="btn-modern btn-secondary text-xs py-2">HDR Vivid</button>
+            <button onclick="selectCinematicLut('mono')" class="btn-modern btn-secondary text-xs py-2">Monochrome</button>
+          </div>
+
+          <div class="space-y-3 text-xs pt-2">
+            <div>
+              <div class="flex justify-between mb-1"><span>Exposure / Kecerahan</span><span id="lbl-exposure" class="font-mono text-sky-400">104%</span></div>
+              <input type="range" id="rng-exposure" min="60" max="150" value="104" oninput="applyCameraTuning()" class="w-full accent-sky-400">
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Kontras Dinamis</span><span id="lbl-contrast" class="font-mono text-sky-400">110%</span></div>
+              <input type="range" id="rng-contrast" min="75" max="160" value="110" oninput="applyCameraTuning()" class="w-full accent-sky-400">
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Saturasi Warna</span><span id="lbl-saturation" class="font-mono text-sky-400">112%</span></div>
+              <input type="range" id="rng-saturation" min="0" max="180" value="112" oninput="applyCameraTuning()" class="w-full accent-sky-400">
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Suhu Warna (Warmth)</span><span id="lbl-warmth" class="font-mono text-sky-400">0%</span></div>
+              <input type="range" id="rng-warmth" min="0" max="50" value="0" oninput="applyCameraTuning()" class="w-full accent-sky-400">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-modern p-5">
+        <h3 class="text-sm font-bold text-white mb-4">Galeri Hasil Foto HD</h3>
+        <div id="cinematic-photo-list" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: REHAN APP AI ==================== -->
+    <section id="view-menu3" class="app-view hidden">
+      <div class="card-modern flex flex-col h-[68vh] overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <span class="text-sm font-bold text-white"><i class="fa-solid fa-robot text-emerald-400 mr-2"></i>Rehan App AI (Asisten Khusus Aplikasi)</span>
+        </div>
+        <div id="app-ai-chatbox" class="flex-1 p-4 overflow-y-auto space-y-3">
+          <div class="flex gap-2.5 max-w-lg">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 text-xs">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-none px-4 py-2.5 text-xs text-slate-200">
+              Halo! Saya khusus membantu Anda mengoperasikan seluruh menu di RehanOS. Silakan pilih pertanyaan cepat atau ketik pertanyaan Anda.
+            </div>
+          </div>
+        </div>
+        <div class="px-4 py-2 border-t border-slate-800/70 flex gap-2 overflow-x-auto">
+          <button onclick="askAppAiTopic('Cara add game dari perangkat?')" class="btn-modern btn-secondary py-1 px-3 text-[11px] shrink-0">Cara add game perangkat?</button>
+          <button onclick="askAppAiTopic('Cara menghubungkan kamera perangkat?')" class="btn-modern btn-secondary py-1 px-3 text-[11px] shrink-0">Hubungkan kamera HD?</button>
+          <button onclick="askAppAiTopic('Cara unduh video TikTok & YouTube?')" class="btn-modern btn-secondary py-1 px-3 text-[11px] shrink-0">Unduh TikTok & YT?</button>
+        </div>
+        <form onsubmit="sendAppAiMessage(event)" class="p-3 border-t border-slate-800 flex gap-2">
+          <input type="text" id="app-ai-field" placeholder="Tanyakan bantuan fitur aplikasi..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+          <button type="submit" class="btn-modern btn-primary text-xs">Kirim</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TIKTOK DOWNLOADER ==================== -->
+    <section id="view-menu4" class="app-view hidden">
+      <div class="card-modern p-6 max-w-2xl mx-auto space-y-5">
+        <div>
+          <h3 class="text-base font-bold text-white">TikTok HD Video & Audio Downloader</h3>
+          <p class="text-xs text-slate-400 mt-1">Unduh video jernih tanpa watermark langsung ke penyimpanan perangkat</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="input-tt-url" placeholder="Tempel tautan TikTok (https://www.tiktok.com/...)" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+          <button onclick="pasteFromDeviceClipboard('input-tt-url')" class="btn-modern btn-secondary text-xs">Tempel Link</button>
+          <button onclick="analyzeTikTokLink()" class="btn-modern btn-primary text-xs">Proses</button>
+        </div>
+        <div id="tt-output-card" class="hidden p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] text-emerald-400 font-semibold">Siap Diunduh (1080p No Watermark)</span>
+            <div class="text-xs text-slate-300 mt-0.5">TikTok_HD_Clean_Video.mp4</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="downloadMediaPackage('TikTok_HD_NoWatermark.mp4')" class="btn-modern btn-primary text-xs py-2">Unduh MP4</button>
+            <button onclick="downloadMediaPackage('TikTok_Audio.mp3')" class="btn-modern btn-secondary text-xs py-2">Unduh MP3</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: YOUTUBE DOWNLOADER ==================== -->
+    <section id="view-menu5" class="app-view hidden">
+      <div class="card-modern p-6 max-w-2xl mx-auto space-y-5">
+        <div>
+          <h3 class="text-base font-bold text-white">YouTube Video & MP3 Downloader</h3>
+          <p class="text-xs text-slate-400 mt-1">Simpan video YouTube dalam berbagai resolusi ke perangkat Anda</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="input-yt-url" placeholder="Tempel tautan YouTube (https://youtube.com/...)" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+          <button onclick="pasteFromDeviceClipboard('input-yt-url')" class="btn-modern btn-secondary text-xs">Tempel Link</button>
+          <button onclick="analyzeYouTubeLink()" class="btn-modern btn-primary text-xs">Ambil Video</button>
+        </div>
+        <div id="yt-output-card" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <button onclick="downloadMediaPackage('YouTube_1080p_HD.mp4')" class="btn-modern btn-primary text-xs py-2.5">MP4 1080p HD</button>
+          <button onclick="downloadMediaPackage('YouTube_720p.mp4')" class="btn-modern btn-secondary text-xs py-2.5">MP4 720p</button>
+          <button onclick="downloadMediaPackage('YouTube_Audio_320kbps.mp3')" class="btn-modern btn-secondary text-xs py-2.5">MP3 Audio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: CODING STUDIO ==================== -->
+    <section id="view-menu6" class="app-view hidden space-y-4">
+      <div class="card-modern p-4 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-sm font-bold text-white">Coding Studio (Live Editor & Runner)</span>
+        <div class="flex gap-2">
+          <button onclick="executeStudioCode()" class="btn-modern btn-primary text-xs py-2">
+            <i class="fa-solid fa-play"></i> Run Kode
+          </button>
+          <button onclick="exportStudioHtmlFile()" class="btn-modern btn-secondary text-xs py-2">
+            <i class="fa-solid fa-file-export"></i> Export (.html)
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[60vh]">
+        <textarea id="studio-editor-area" spellcheck="false" class="card-modern p-4 font-mono text-xs text-sky-300 bg-slate-950 resize-none outline-none leading-relaxed"></textarea>
+        <iframe id="studio-live-iframe" class="card-modern w-full h-full bg-white"></iframe>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: MASTER CODING AI ==================== -->
+    <section id="view-menu7" class="app-view hidden space-y-4">
+      <div class="card-modern p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Master Coding AI</h3>
+            <p class="text-xs text-slate-400">Buat kode otomatis dan kirim langsung untuk dijalankan di Coding Studio</p>
+          </div>
+          <select id="coding-ai-lang-select" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
+            <option value="html">HTML / CSS / JS</option>
+            <option value="python">Python</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="coding-ai-input" placeholder="Deskripsikan aplikasi atau kode yang ingin dibuat..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+          <button onclick="generateMasterCode()" class="btn-modern btn-primary text-xs">Buat Kode</button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-400">Output Kode</span>
+            <button onclick="transferCodeToStudio()" class="btn-modern btn-primary py-1.5 px-3 text-xs">
+              <i class="fa-solid fa-play"></i> Buka & Run di Studio
+            </button>
+          </div>
+          <pre id="coding-ai-code-box" class="p-4 text-xs font-mono text-slate-200 overflow-x-auto max-h-72">// Hasil kode AI akan tampil di sini...</pre>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Optional Crosshair Overlay -->
+  <div id="screen-crosshair" class="fixed inset-0 pointer-events-none hidden z-40 flex items-center justify-center">
+    <div class="w-5 h-5 border border-sky-400 rounded-full flex items-center justify-center">
+      <div class="w-1 h-1 bg-rose-500 rounded-full"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Modular JavaScript Files -->
+  <script src="js/storage_permissions.js"></script>
+  <script src="js/auth_security.js"></script>
+  <script src="js/game_booster.js"></script>
+  <script src="js/cinematic_cam.js"></script>
+  <script src="js/tools_ai.js"></script>
+  <script src="js/app_main.js"></script>
 </body>
 </html>
